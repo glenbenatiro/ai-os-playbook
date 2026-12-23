@@ -96,7 +96,7 @@ Then, once:
 
 - Each `~/Projects/personal/os-<...>/` vault has `AGENTS.md` (plus the one-line `CLAUDE.md` shim), `system/`, `home.md`, the root `index.md` (with `okf_version: "0.3"`), `log.md`, `_meta/taxonomy.md`, `.obsidian/`.
 - No vault sits inside a context folder, and every vault's remote is a private repo in your personal account (`gh repo view --json visibility` says `PRIVATE`).
-- `python3 <vault>/system/scripts/vault_check.py` reports 0 problems, and the `check` workflow is green on GitHub.
+- `python3 <vault>/system/scripts/vault_check.py` reports 0 problems, and the `check` workflow is green on its first pull request.
 - From a context folder, ask the agent a context question. It should consult `~/Projects/personal/os-<context>/` without being told the path (the generic routing rule in `~/.claude/CLAUDE.md`).
 - The dream pass runs, quarantines (never deletes), and writes `_insights.md` + a report.
 
@@ -127,6 +127,7 @@ Tokens used across the templates. Fill per AI OS:
 | `{{CREATED}}` | Today's ISO date | `2026-01-01` |
 | `{{CREATED_AT}}` | Today as an ISO 8601 UTC datetime (`date -u +%Y-%m-%dT%H:%M:%SZ`) | `2026-01-01T00:00:00Z` |
 | `{{KERNEL_ACTOR}}` | The agent that maintains the vault, as `<tool>/<version>` | `claude-code/kernel` |
+| `{{CI_RUNS_ON}}` | The machine that runs the vault's check, in `.github/workflows/check.yml`. A private repo on a GitHub-hosted machine uses the account's free minutes. A self-hosted runner does not, but use one only for a private repo | `ubuntu-24.04`, or `[self-hosted, linux]` with your runner's own labels |
 | `{{PRIVACY_RULE}}` | Privacy boundary text (CLAUDE.md rule 11) | see §5 |
 | `{{PRINCIPLE_PRIVACY}}` | Privacy principle (Manifesto) | see §5 |
 | `{{TAXONOMY_PRIVACY}}` | Privacy tags block (taxonomy) | see §5 |

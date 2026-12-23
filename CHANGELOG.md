@@ -21,7 +21,7 @@ Notes in live vaults had grown to nearly 100 KB. The rule to split them sat in t
 - **OKF v0.3**, from its [new home](https://github.com/open-knowledge-format/open-knowledge-format). The root `index.md` carries a `title` and a `description`, `superseded_by` points at the replacement of a retired note, and files without a header are allowed.
 - **Notes stay small.** The contract asks the agent to suggest a split when a note becomes a dump. The note stays at its path as a short index, with its pieces in a folder of the same name. This replaces the `projects/<epic>/` folder.
 - **Built indexes.** `system/scripts/vault_index.py` writes every index from the notes' own titles and descriptions.
-- **A vault check.** `system/scripts/vault_check.py` runs OKF's own validator, then checks indexes, links to sections, size, and review dates. A workflow in the scaffold runs it on every pull request. A link now needs a note behind it, so the agent creates a stub first.
+- **A vault check.** `system/scripts/vault_check.py` runs OKF's own validator, then checks indexes, links to sections, size, and review dates. A workflow in the scaffold runs it on every pull request, on the machine you name with `{{CI_RUNS_ON}}`. A link now needs a note behind it, so the agent creates a stub first.
 - **One line per log entry, one month per file.** Older months move to `log/`.
 - **`scripts/` is gone.** OKF's validator replaces `okf_check.py`, whose own parser accepted headers that a YAML parser rejects. The v0.1 migrator has no vault left to migrate. Git keeps both.
 - **Tests.** `tests/` builds a sample vault from the scaffold and proves that each mistake is caught.

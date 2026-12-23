@@ -94,7 +94,7 @@ Vaults hold private operating context (people, decisions, working detail). If yo
   `index.md`/`log.md` reserved and frontmatter-free; the root `index.md` declaring `okf_version`).
   See `references/okf_mapping.md`, and run the vault's own `system/scripts/vault_check.py` to verify it.
 - Small notes: a note that has grown into a dump is split into a short index with its pieces in a folder beside it.
-  Every index is built by `system/scripts/vault_index.py`, and GitHub checks the vault on every pull request.
+  Every index is built by `system/scripts/vault_index.py`, and a workflow checks the vault on every pull request.
 - Kernel contract (`<vault>/AGENTS.md`): proactive linking, stub-on-mention, maintain-the-index,
   log-structural-changes, faithful edits, never-silently-delete, ISO dates, flag-uncertainty, privacy,
   and capture-back — when an agent working in a project repo learns something durable, it says so and

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the whole vault. Run it before every commit; GitHub runs it on every pull request.
+"""Check the whole vault. Run it before every commit. The same check runs on every pull request.
 
 It fails on:
   - anything OKF's own validator reports as an error or a warning

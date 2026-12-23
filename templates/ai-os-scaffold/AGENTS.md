@@ -88,8 +88,8 @@ that keeps the OS coherent, then tell {{OWNER_SHORT}} what you did.
 13. Keep notes small. A note has become a dump when it passes about 20 KB, keeps collecting dated entries, or
     buries its current state under history. When you see one, tell {{OWNER_SHORT}} and suggest a split, naming the
     pieces. Split after a yes, in the shape [Conventions](/system/conventions.md#split-notes) gives.
-14. Check before you commit. Run `python3 system/scripts/vault_check.py` and commit at 0 problems. GitHub runs
-    the same check on every pull request. A size warning is your cue for rule 13.
+14. Check before you commit. Run `python3 system/scripts/vault_check.py` and commit at 0 problems. The same
+    check runs on every pull request. A size warning is your cue for rule 13.
 
 ## Meetings — raw sources + paired summary
 

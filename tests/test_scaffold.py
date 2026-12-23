@@ -12,9 +12,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[1]
 SCAFFOLD = REPO / "templates" / "ai-os-scaffold"
 VALUES = {
+    "CI_RUNS_ON": "ubuntu-24.04",
     "CREATED": "2026-01-01",
     "CREATED_AT": "2026-01-01T09:00:00Z",
     "KERNEL_ACTOR": "claude-code/kernel",
@@ -51,7 +54,7 @@ def build_vault(folder):
     """Copy the scaffold and fill its placeholders. An unknown one becomes plain text."""
     vault = Path(folder) / "os-acme-corp"
     shutil.copytree(SCAFFOLD, vault, ignore=shutil.ignore_patterns("__pycache__"))
-    for path in sorted(vault.rglob("*.md")):
+    for path in sorted([*vault.rglob("*.md"), *vault.rglob("*.yml")]):
         text = path.read_text(encoding="utf-8")
         path.write_text(
             re.sub(r"\{\{([A-Z_]+)\}\}", lambda token: VALUES.get(token.group(1), "To fill in."), text),
@@ -110,6 +113,16 @@ class Scaffold(unittest.TestCase):
 
     def test_a_new_vault_passes_with_no_warnings(self):
         self.assert_passes("0 problems, 0 warnings")
+
+    def test_the_workflow_runs_the_check_on_the_named_machine(self):
+        """Both forms the bootstrap allows, a GitHub-hosted name and a list of labels, make a valid workflow."""
+        source = (SCAFFOLD / ".github/workflows/check.yml").read_text(encoding="utf-8")
+        for machine, expected in (("ubuntu-24.04", "ubuntu-24.04"), ("[self-hosted, linux]", ["self-hosted", "linux"])):
+            with self.subTest(machine=machine):
+                job = yaml.safe_load(source.replace("{{CI_RUNS_ON}}", machine))["jobs"]["vault"]
+                self.assertEqual(job["runs-on"], expected)
+                self.assertIn("vault_check.py", job["steps"][-1]["run"])
+        self.assertNotIn("{{", self.read(".github/workflows/check.yml").replace("${{", ""))
 
     def test_a_note_is_listed_with_its_title_and_description(self):
         self.write("tools/hammer.md", note())

@@ -79,7 +79,8 @@ information-preserving migration: rename files to slugs + lowercase folders, add
 
 **v0.2 → v0.3.** Work on a branch, in this order:
 
-1. Copy `system/scripts/` and `.github/workflows/check.yml` from the scaffold.
+1. Copy `system/scripts/` and `.github/workflows/check.yml` from the scaffold. In the workflow, replace `{{CI_RUNS_ON}}`
+   with the machine that runs it (`BOOTSTRAP.md`, section 4).
 2. Bring `AGENTS.md`, `system/conventions.md`, `system/dream.md`, `system/os_manifesto.md` and `README.md` in line with
    the scaffold. Keep the vault's own local rules.
 3. Give the root `index.md` `okf_version: "0.3"`, a `title` and a `description`.
