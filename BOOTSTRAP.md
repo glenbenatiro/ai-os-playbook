@@ -5,7 +5,7 @@ description: The procedure an agent follows to stand up the knowledge layer from
 tags: [documentation, bootstrap]
 generated:
   by: claude-code/kernel
-  at: 2026-11-17T06:42:58Z
+  at: 2026-12-23T03:07:59Z
 created: 2026-06-11
 provenance: extracted
 ---
@@ -20,8 +20,8 @@ the playbook."
 > decisions, working detail). Create remotes with `gh repo create … --private`. This playbook is
 > shareable; the vaults it produces usually are not.
 
-> 📦 Each vault is an [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format)
-> v0.2 knowledge bundle — plain markdown + YAML frontmatter, `snake_case` slug filenames in lowercase
+> 📦 Each vault is an [Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format)
+> v0.3 knowledge bundle — plain markdown + YAML frontmatter, `snake_case` slug filenames in lowercase
 > folders, bundle-relative markdown links, and `index.md`/`log.md` reserved files. See
 > `references/okf_mapping.md`.
 
@@ -73,8 +73,11 @@ For each AI OS to create (the personal OS, and one per context on this machine):
    a `CLAUDE.md` holding the single line `@AGENTS.md`, so Claude Code imports the same rules.
 4. Write the folder rules (context folders only) from `templates/client-AGENTS.md` to `~/Projects/<context>/AGENTS.md`, and put a one-line `CLAUDE.md` (`@AGENTS.md`) beside it. The folder rules hold nothing private and never mention the vault, because the folder may be handed over; only the user-level `CLAUDE.md` points at vaults.
 5. Seed real content: create `organizations/<org_slug>.md`, fill the owner note, and stub the known
-   project subfolders under `projects/`. Update `home.md` and the relevant `index.md` files so nothing is
-   orphaned.
+   project subfolders under `projects/`. Link them from `home.md`. Then build the indexes and check the vault (needs Python 3 with
+   PyYAML: `pip install pyyaml`):
+   ```bash
+   cd ~/Projects/personal/os-<name> && python3 system/scripts/vault_index.py && python3 system/scripts/vault_check.py
+   ```
 6. Initialize git (private remote, if versioning):
    ```bash
    cd ~/Projects/personal/os-<name> && git init && git add -A   # commit only when you approve
@@ -91,9 +94,9 @@ Then, once:
 
 ## 3. Verify
 
-- Each `~/Projects/personal/os-<...>/` vault has `AGENTS.md` (plus the one-line `CLAUDE.md` shim), `system/`, `home.md`, the root `index.md` (with `okf_version: "0.2"`), `log.md`, `_meta/taxonomy.md`, `.obsidian/`, and opens in Obsidian with a connected graph (no orphan `home`).
+- Each `~/Projects/personal/os-<...>/` vault has `AGENTS.md` (plus the one-line `CLAUDE.md` shim), `system/`, `home.md`, the root `index.md` (with `okf_version: "0.3"`), `log.md`, `_meta/taxonomy.md`, `.obsidian/`.
 - No vault sits inside a context folder, and every vault's remote is a private repo in your personal account (`gh repo view --json visibility` says `PRIVATE`).
-- `python3 ~/Projects/personal/ai-os-playbook/scripts/okf_check.py <vault>` reports no failures.
+- `python3 <vault>/system/scripts/vault_check.py` reports 0 problems, and the `check` workflow is green on its first pull request.
 - From a context folder, ask the agent a context question. It should consult `~/Projects/personal/os-<context>/` without being told the path (the generic routing rule in `~/.claude/CLAUDE.md`).
 - The dream pass runs, quarantines (never deletes), and writes `_insights.md` + a report.
 
@@ -124,6 +127,7 @@ Tokens used across the templates. Fill per AI OS:
 | `{{CREATED}}` | Today's ISO date | `2026-01-01` |
 | `{{CREATED_AT}}` | Today as an ISO 8601 UTC datetime (`date -u +%Y-%m-%dT%H:%M:%SZ`) | `2026-01-01T00:00:00Z` |
 | `{{KERNEL_ACTOR}}` | The agent that maintains the vault, as `<tool>/<version>` | `claude-code/kernel` |
+| `{{CI_RUNS_ON}}` | The machine that runs the vault's check, in `.github/workflows/check.yml`. A private repo on a GitHub-hosted machine uses the account's free minutes. A self-hosted runner does not, but use one only for a private repo | `ubuntu-24.04`, or `[self-hosted, linux]` with your runner's own labels |
 | `{{PRIVACY_RULE}}` | Privacy boundary text (CLAUDE.md rule 11) | see §5 |
 | `{{PRINCIPLE_PRIVACY}}` | Privacy principle (Manifesto) | see §5 |
 | `{{TAXONOMY_PRIVACY}}` | Privacy tags block (taxonomy) | see §5 |

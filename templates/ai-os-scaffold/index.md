@@ -1,11 +1,13 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: {{OS_NAME}}
+description: "What this OS knows about {{SCOPE_SHORT}}. Use it for questions about that context."
 ---
 
 # {{OS_NAME}}
 
-OKF v0.2 knowledge bundle — progressive-disclosure index of the vault root. (This is the only `index.md`
-that carries frontmatter, and it declares nothing but the bundle's OKF version.)
+OKF v0.3 knowledge bundle — progressive-disclosure index of the vault root. (This is the only `index.md`
+that carries frontmatter: the OKF version, and a title and description of the whole vault.)
 
 # Concepts
 
@@ -13,7 +15,7 @@ that carries frontmatter, and it declares nothing but the bundle's OKF version.)
 * [README](README.md) — public-facing intro to this vault.
 * [AGENTS.md](AGENTS.md) — the kernel operating contract.
 * [CLAUDE.md](CLAUDE.md) — one-line import shim so Claude Code reads AGENTS.md.
-* [log](log.md) — chronological change history.
+* [log](log.md) — change history of the current month; earlier months go in `log/`.
 
 # Subdirectories
 

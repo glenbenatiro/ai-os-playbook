@@ -1,5 +1,6 @@
 # meetings/
 
-Calls, 1:1s, and transcripts. Naming: `YYYY-MM-DD_<who>_<what>.md`.
+Calls, 1:1s, and transcripts. One folder per meeting: `<yyyy_mm_dd_who_what>/`.
 
-_No concepts yet._
+<!-- index:start -->
+<!-- index:end -->

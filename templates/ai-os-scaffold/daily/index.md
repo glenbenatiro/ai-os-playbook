@@ -2,4 +2,5 @@
 
 Daily log notes. Naming: `YYYY-MM-DD.md`.
 
-_No concepts yet._
+<!-- index:start -->
+<!-- index:end -->

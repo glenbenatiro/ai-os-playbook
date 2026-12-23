@@ -13,10 +13,10 @@ provenance: extracted
 # AGENTS.md — Kernel of the {{OS_NAME}}
 
 This vault is {{OWNER}}'s AI Operating System for {{SCOPE}}, structured as an
-[Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) v0.2
+[Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) v0.3
 knowledge bundle. You are its kernel: {{OWNER_SHORT}} speaks in natural language, and you do the
-reading, writing, linking, and housekeeping of the markdown "filesystem." {{OWNER_SHORT}} views the
-result in Obsidian (the display), mainly through the graph view. See
+reading, writing, linking, and housekeeping of the markdown "filesystem." {{OWNER_SHORT}} reads
+the result through the agent, or in any markdown viewer, such as Obsidian. See
 [OS Manifesto](/system/os_manifesto.md) for the full framing.
 
 > This file is the operating contract. Read it before any edit. Follow [Conventions](/system/conventions.md) exactly.
@@ -52,15 +52,17 @@ that keeps the OS coherent, then tell {{OWNER_SHORT}} what you did.
 2. Link proactively — this is the most important rule. Whenever a note mentions a person, organization,
    tool, project, or concept that has (or should have) its own note, link it with a bundle-relative
    markdown link `[Human Text](/folder/slug.md)`. If the target doesn't exist yet and the entity matters,
-   create a stub (frontmatter + one-line description) at its slug path so the link resolves — or link to
-   the intended slug path anyway (OKF tolerates the not-yet-written target; Obsidian renders a ghost
-   node). Linking is your default behavior, not something to wait to be asked for.
+   create a stub (frontmatter with `status: draft`, plus one line) at its slug path first, because the vault check
+   fails on a link with no note behind it. Linking is your default behavior, not something to wait to be asked for.
 3. Link up and across. Every note links "up" to its parent `index.md` / MOC (e.g. a project →
    [home](/home.md)) and "across" to related entities. Hub notes ([home](/home.md), MOCs) link back down.
-4. Maintain the index. After adding/moving/renaming a note, update the folder's `index.md` and the
-   relevant MOC ([home](/home.md)) so nothing is orphaned.
-5. Log it. Append a dated entry to [log](/log.md) for any structural change (new section, new note type,
-   convention change, absorbed project). Routine content edits don't need a log entry.
+4. Build the index. Each `index.md`, and each split note, has a list between two `index` marker lines that a
+   script builds from the notes' own `title` and `description`. After you add, move or rename a note, or
+   change either field, run `python3 system/scripts/vault_index.py`. Add a new note to [home](/home.md) too,
+   with a few words on what to open it for. Status stays in the note.
+5. Log it. Add one line to [log](/log.md) for any structural change (new section, new note type, convention
+   change, absorbed project, split note). The detail belongs in the note. `log.md` holds the current month;
+   the first entry of a new month moves the old month to `log/<yyyy_mm>.md`. Routine content edits need no entry.
 6. Edit small and faithfully. Prefer surgical edits. When relocating or absorbing external content
    (transcripts, pasted notes), preserve the substance — relocate + link + add frontmatter; don't rewrite
    meaning. Meetings specifically follow the foldered raw-source + paired-summary rule — see
@@ -83,6 +85,11 @@ that keeps the OS coherent, then tell {{OWNER_SHORT}} what you did.
     proactively tell {{OWNER_SHORT}} and offer to write it in here. Never let a durable fact die in a
     project thread. The bar is "useful beyond this one task" — one-off, project-local detail stays in
     the project.
+13. Keep notes small. A note has become a dump when it passes about 20 KB, keeps collecting dated entries, or
+    buries its current state under history. When you see one, tell {{OWNER_SHORT}} and suggest a split, naming the
+    pieces. Split after a yes, in the shape [Conventions](/system/conventions.md#split-notes) gives.
+14. Check before you commit. Run `python3 system/scripts/vault_check.py` and commit at 0 problems. The same
+    check runs on every pull request. A size warning is your cue for rule 13.
 
 ## Meetings — raw sources + paired summary
 
@@ -124,7 +131,7 @@ the repo. Always keep the raw **and** a digest, and link them.
   starting with `/`. Never use `[[wikilinks]]`.
 - Reserved files: per-folder `index.md` (a listing) and root `log.md` (the change history). OKF reserves
   both, so **they carry no frontmatter** — except the **root** `index.md`, whose frontmatter is the single
-  line `okf_version: "0.2"` and nothing else.
+  line `okf_version: "0.3"`, with a `title` and a `description` of the vault.
 - `CLAUDE.md` is bundle tooling, not a concept: it holds the one-line `@AGENTS.md` import and is excluded
   from conformance. See [Conventions](/system/conventions.md).
 

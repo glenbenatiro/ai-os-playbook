@@ -5,7 +5,7 @@ description: How to change this playbook - evolve here first, keep it public-saf
 tags: [system, conventions]
 generated:
   by: claude-code/kernel
-  at: 2026-11-17T06:42:58Z
+  at: 2026-12-23T03:07:59Z
 created: 2026-09-04
 provenance: extracted
 ---
@@ -50,18 +50,21 @@ operated after this repository disappeared. If not, the rule belongs inside the 
 ## Checks before committing
 
 ```bash
-python3 scripts/okf_check.py templates/ai-os-scaffold --allow-placeholders
-python3 scripts/okf_check.py . --exclude templates
+python3 -m unittest discover -s tests
 ```
 
-Both must report no failures. `--allow-placeholders` exists because the scaffold ships `{{TOKENS}}` where
-a real datetime or actor will go. `templates/` is checked on its own because it is a bundle in its own
-right. Add `--strict` to also run the PyYAML parse check when it is installed.
+The tests need PyYAML (`pip install pyyaml`). They copy the scaffold, fill its `{{TOKENS}}` with sample values as
+`BOOTSTRAP.md` describes, and run the vault's own scripts on the result. They then break the sample vault in turn, to
+prove that each mistake is caught. They also validate this repository. GitHub runs them on every pull request.
+
+`templates/ai-os-scaffold/system/scripts/okf_validate.py` is OKF's own validator, copied unchanged. Update it by
+replacing the file, never by editing it.
 
 ## Conventions
 
 - Conventional Commits (`feat(scaffold):`, `docs:`, `fix(scripts):`), with a body explaining the why.
-- The scripts are stdlib-only. A vault owner should be able to check conformance with nothing installed.
+- The scripts need Python 3 and PyYAML, and nothing else. PyYAML is what OKF's validator uses, and a home-made parser
+  let headers through that a real one rejects.
 - Markdown diagrams use mermaid code blocks, not ASCII art.
-- This repository is itself an OKF v0.2 bundle: its documents carry frontmatter, `index.md` and `log.md`
+- This repository is itself an OKF v0.3 bundle: its documents carry frontmatter, `index.md` and `log.md`
   are reserved, and the root `index.md` declares the version.
