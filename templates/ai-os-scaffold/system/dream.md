@@ -52,7 +52,7 @@ d. **Rename** files (`git mv`, so renames show as renames) and lowercase the fol
    **verbatim**: `AGENTS.md`, `CLAUDE.md`, `README.md`, `index.md`, `log.md`, `_meta/`, `.obsidian/`.
 e. **Frontmatter:** add `title`; rename `summary`→`description`; ensure a non-empty `type`; keep
    `created`/`provenance`/`stage`/`resource`.
-f. **Reserved files:** create the root `index.md` (`okf_version: "0.2"` and nothing else in its
+f. **Reserved files:** create the root `index.md` (`okf_version: "0.3"`, a `title` and a `description` in its
    frontmatter) and a per-folder `index.md`; convert any `System/Changelog.md` into the root `log.md`.
 
 **v0.1 → v0.2 leftovers**, wherever they remain:
@@ -63,8 +63,14 @@ f. **Reserved files:** create the root `index.md` (`okf_version: "0.2"` and noth
   `draft` / `stable` / `deprecated`; a note whose `stage` is `retired` also gets `status: deprecated`.
 - A `# Citations` body list → `sources:` frontmatter entries (`id`, `resource`, `title`), with
   per-claim attribution as `[^id]` markdown footnotes.
-- Frontmatter on a reserved `index.md` or `log.md` → remove it; the root `index.md` keeps only
-  `okf_version`.
+- Frontmatter on a reserved `index.md` or `log.md` → remove it; only the root `index.md` keeps its own.
+
+**v0.2 → v0.3:**
+
+- The root `index.md` gets `okf_version: "0.3"`, a `title` and a `description`.
+- A retired note that has a replacement gets `superseded_by: /folder/slug.md` beside `status: deprecated`.
+- Every `sources` entry names its target in `resource`, never `url`.
+- A header value that contains a colon and a space goes in double quotes.
 
 ## 3. Re-link (the most important pass)
 
@@ -79,7 +85,7 @@ f. **Reserved files:** create the root `index.md` (`okf_version: "0.2"` and noth
 ## 4. Repair
 
 - Fix **broken/unresolved links** (rename target, fix typo, or stub it).
-- Normalize **frontmatter** to the v0.2 schema in [Conventions](/system/conventions.md): `type`
+- Normalize **frontmatter** to the v0.3 schema in [Conventions](/system/conventions.md): `type`
   (required, non-empty), `title`, `description`, `tags`, `generated`; `created`/`provenance` always,
   `stage` where the type warrants it. Add a missing `description` by reading the note. Update
   `generated` only where you made a real content change. Never alter `created`.
@@ -95,7 +101,7 @@ f. **Reserved files:** create the root `index.md` (`okf_version: "0.2"` and noth
 
 ## 6. Refactor
 
-- Split oversized grab-bag notes into atomic notes + a MOC; promote a concept that recurs across many
+- Split dumps as [Split notes](/system/conventions.md#split-notes) says, and ask first in `interactive` mode; promote a concept that recurs across many
   notes into its own note; move misfiled notes to the folder their `type` dictates (update links).
 - Keep edits **faithful** — relocate and restructure, don't rewrite meaning.
 
@@ -107,16 +113,12 @@ f. **Reserved files:** create the root `index.md` (`okf_version: "0.2"` and noth
 
 ## 8. Rebuild indexes, insights & conformance
 
-- Refresh [home](/home.md), section MOCs, and **every folder's `index.md`** so nothing is orphaned and
-  new notes are reachable. Index entries are `- [Title](slug.md) — description`.
+- Refresh [home](/home.md) and section MOCs, and run `python3 system/scripts/vault_index.py` to rebuild every
+  index, so nothing is orphaned and new notes are reachable.
 - **Regenerate `_insights.md`** (overwrite it): hubs (most-linked), orphans (no links in or out),
   broken/unresolved links remaining, suggested links you did *not* auto-apply, prune candidates now in
   `.trash/`, off-taxonomy tags, and an **OKF conformance** section.
-- Conformance is exactly four things: every non-reserved note has parseable frontmatter with a
-  non-empty `type`; `generated` carries a `by` and an ISO 8601 `at`; `status`, where present, is one of
-  `draft`/`stable`/`deprecated`; and the reserved files are clean — no frontmatter on any `index.md` or
-  `log.md` except the root `index.md`, which declares `okf_version: "0.2"` and nothing else. `CLAUDE.md`
-  is tooling (the `@AGENTS.md` import shim) and is excluded.
+- Run `python3 system/scripts/vault_check.py` and fix every problem it reports. Put its warnings in the report.
 
 ## 9. Report + log
 

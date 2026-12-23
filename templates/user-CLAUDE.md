@@ -28,8 +28,8 @@ in each project folder's own `CLAUDE.md` — this file stays general.
 ## How this is organized — the AI OS knowledge layer
 
 My knowledge layer is a set of AI Operating Systems (AI OS) — Karpathy-style LLM-OS vaults and
-[Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) v0.2
-knowledge bundles: Obsidian-readable markdown + YAML frontmatter + bundle-relative links, graph-viewable,
+[Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) v0.3
+knowledge bundles: plain markdown + YAML frontmatter + bundle-relative links,
 and maintained by the agent, not hand-edited. Each vault is self-contained — its own `AGENTS.md` is the
 operating contract, and everything needed to run it lives inside it.
 

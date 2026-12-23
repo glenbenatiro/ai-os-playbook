@@ -1,5 +1,6 @@
 # projects/
 
-Epics, projects, and tasks. An epic gets its own subfolder + MOC note.
+Epics, projects, and tasks. An epic is one note, with its tasks in a folder of the same name beside it.
 
-_No concepts yet._
+<!-- index:start -->
+<!-- index:end -->

@@ -14,9 +14,9 @@ provenance: extracted
 
 The rules the kernel (via [AGENTS.md](/AGENTS.md)) follows. Keep them simple.
 
-This vault is an **[Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format)
-v0.2 knowledge bundle** — a directory of plain markdown files with YAML frontmatter. The rules below are
-OKF's conventions made concrete for an Obsidian-viewed personal/work OS.
+This vault is an **[Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format)
+v0.3 knowledge bundle** — a directory of plain markdown files with YAML frontmatter. The rules below are
+OKF's conventions made concrete for a personal/work OS.
 
 ## Frontmatter
 
@@ -25,14 +25,15 @@ strongly recommended here (order follows OKF's priority):
 
 ```yaml
 ---
-type: person | organization | tool | project | epic | task | meeting | meeting-transcript | meeting-source | source | daily | system | moc | reference
+type: person | organization | tool | project | epic | task | meeting | meeting-transcript | meeting-source | source | daily | system | log | moc | reference
 title: Jane Doe                # human display name — the filename is a slug, so the name lives here
-description:                   # one sentence — a cheap-to-scan preview so the kernel can skim without the body
+description:                   # one or two short sentences, under 200 characters, that stay true; indexes show it
 tags: []                       # lowercase snake_case; must be registered in /_meta/taxonomy.md
 generated:                     # who last wrote this note, and when
   by: {{KERNEL_ACTOR}}         # <tool>/<version> | human:<id> | process:<id>
   at: {{CREATED_AT}}           # ISO 8601 datetime with an explicit UTC offset
 status:                        # OKF lifecycle, where it applies: draft | stable | deprecated (absent = stable)
+superseded_by:                 # only with status: deprecated - the note that replaces this one, /folder/slug.md
 verified:                      # optional — confirmation events, each { by: <actor>, at: <datetime> }
 stale_after:                   # optional — ISO 8601 datetime after which the content should be re-checked
 sources:                       # optional — provenance entries, each { id, resource, title }
@@ -55,7 +56,13 @@ resource:                      # canonical URI, when the note maps to one (tool 
 - **`status` and `stage` are different fields.** OKF reserves `status` for `draft` / `stable` /
   `deprecated` (absent means stable), which is how any OKF-aware tool reads a note's lifecycle. This
   vault's own vocabulary — `backlog`, `in-progress`, `blocked`, `done`, `retired` — lives in `stage`. A
-  note whose `stage` is `retired` also carries `status: deprecated`.
+  note whose `stage` is `retired` also carries `status: deprecated`, and `superseded_by` when another note
+  replaces it. A stub carries `status: draft`.
+- `stale_after` means "check this again", not "this is false". Set it on facts that expire, such as rates, fees
+  and policy terms. Leave it out when no review date is known; do not invent one.
+- Each `sources` entry needs a `resource`: a URL, or a path in the vault. Tools ignore an entry without one.
+- **Quote a value that contains a colon and a space**, such as `title: "Audit: desktop"`. Without the quotes the
+  whole header fails to parse.
 - `verified` is how trust is expressed: no `verified` key means unverified; entries by non-`human:`
   actors mean machine-confirmed; an entry by a `human:<id>` actor means human-reviewed. Never use the
   `human:` prefix for something a machine produced.
@@ -63,6 +70,8 @@ resource:                      # canonical URI, when the note maps to one (tool 
   for anything unverified (also drop a `> ⚠️ **to confirm**` callout in the body).
 - Producers may add any other keys; consumers must preserve unknown keys and never reject a note over
   them.
+- `sensitivity: private` marks a note that a session opens or quotes only when {{OWNER_SHORT}} raises its topic.
+  Its line in an index is made from the file name alone.
 - **Raw records exempt:** verbatim files under `meetings/<slug>/raw/` (`type: meeting-transcript` /
   `meeting-source`) and standalone captures in `sources/` (`type: source`) are ground-truth sources —
   they may keep their original content with only minimal frontmatter (`type` + a `source:`/`from:` line).
@@ -81,8 +90,8 @@ resource:                      # canonical URI, when the note maps to one (tool 
 
 Some files in the bundle are plumbing rather than knowledge, and are excluded from conformance: `CLAUDE.md`
 (the one-line `@AGENTS.md` import shim), `.obsidian/` (display config), and `.trash/` (local-only prune
-quarantine, never committed). Everything else that ends in `.md` is a concept document and needs
-frontmatter.
+quarantine, never committed). Build inputs that are joined into another file, kept in a `blocks/` or
+`built/` folder, carry none either. Everything else that ends in `.md` is a concept document and needs frontmatter.
 
 ## Note types
 
@@ -92,7 +101,7 @@ frontmatter.
 | `person` | a human | `people/` |
 | `organization` | a company / client | `organizations/` |
 | `tool` | a platform in the stack | `tools/` |
-| `epic` | a large project with sub-tasks | `projects/<epic>/` (folder + MOC note) |
+| `epic` | a large project with sub-tasks | `projects/<epic>.md`, with its tasks in `projects/<epic>/` |
 | `task` | a discrete unit of work | under a project, or `projects/` |
 | `meeting` | a meeting summary (the folder note) | `meetings/<slug>/` |
 | `meeting-transcript` | a verbatim speech-to-text transcript | `meetings/<slug>/raw/` |
@@ -101,29 +110,58 @@ frontmatter.
 | `daily` | a daily log note | `daily/` |
 | `reference` | a durable external pointer (repo, dashboard, link) | anywhere |
 | `system` | meta-notes about the OS | `system/` |
+| `log` | one past month of the change history | `log/` |
 
 ## Linking (the important part)
 
 - **Links are OKF bundle-relative markdown links** — `[Human Text](/folder/slug.md)`, an absolute path
-  from the bundle (vault) root, beginning with `/`. (Verified: Obsidian resolves these into graph edges
-  and renders ghost nodes, identically to the old wikilinks.)
+  from the bundle (vault) root, beginning with `/`. OKF also accepts relative links; only the built
+  lists use them. Obsidian resolves both.
 - **Link the human name, target the slug** — `[Jane Doe](/people/jane_doe.md)`.
-- **Stub on mention.** If you reference something that deserves a note but doesn't have one yet, link it
-  to its intended slug path *and* create a stub (frontmatter + one line). OKF tolerates the
-  not-yet-written target; Obsidian shows it as a ghost node so the gap stays visible.
+- **Stub on mention.** If you reference something that deserves a note but doesn't have one yet, create a stub at
+  its slug path (frontmatter with `status: draft`, plus one line) and link to it. The stub keeps the gap visible.
 - **Link up and across.** Each note links up to its parent `index.md` / MOC and across to related
   people/tools/orgs; hub notes link back down. The *kind* of relationship lives in the surrounding
   prose, not the link (OKF §5.3).
 
 ## Index & log (OKF reserved files)
 
-- **`index.md`** in any folder is a progressive-disclosure listing of that folder — a grouped markdown
-  list, each entry `- [Title](slug.md) — description`. OKF reserves it, so it carries **no frontmatter** —
-  except the **root `index.md`**, whose frontmatter is the single line `okf_version: "0.2"` and nothing
-  else. The [dream pass](/system/dream.md) keeps these in sync.
-- **`log.md`** at the vault root is the change history: date-grouped (`## YYYY-MM-DD`, newest first),
-  entries prefixed `**Update**` / `**Creation**` / `**Deprecation**`. It is reserved too, so it carries no
-  frontmatter.
+- **`index.md`** in any folder lists that folder. A script builds the list between the two marker lines from
+  each note's `title` and `description`, so nobody types it. Text outside the markers is written by hand.
+  OKF reserves the file, so it carries **no frontmatter** - except the **root `index.md`**, whose frontmatter
+  holds `okf_version: "0.3"`, a `title` and a `description` of the vault.
+- **`log.md`** at the vault root is the change history: date-grouped (`## YYYY-MM-DD`, newest first), one line
+  per entry, prefixed `**Update**` / `**Creation**` / `**Deprecation**`. It holds the current month. Older
+  months live in `log/<yyyy_mm>.md` (`type: log`), and `log.md` lists them.
+
+## Split notes
+
+A note that has grown into a dump becomes a short index with its pieces beside it:
+
+```
+projects/office_move.md      the current state, open items, and the built list of pieces
+projects/office_move/        one file per piece: lease.md, movers.md, decision_2026_03_02.md, ...
+```
+
+- The note keeps its path, so links to it keep working. Links to a section that moved are updated.
+- The note says what is true **now**. History, evidence and dated updates go in the pieces.
+- One piece is one subject, or one dated entry. A dated piece has a `date` in its header, and the list shows
+  those newest first. Pieces sit in one flat folder.
+- Text moves word for word. Each piece gets the full header, links up to its note, and repeats any privacy
+  line or `sensitivity` field of the note it came from.
+- These stay whole: word-for-word sources, build inputs, and finished reports. A finished report over 20 KB
+  says so in its header, as `size_ok: <reason>`.
+- Meetings and private sessions keep their own shape: `<slug>/<slug>.md` plus `raw/`.
+
+## The scripts
+
+They live in `system/scripts/` and need Python 3 with PyYAML.
+
+- `vault_index.py` builds every index.
+- `vault_check.py` checks the whole vault: OKF conformance, indexes, links to sections, and size.
+- `okf_validate.py` is OKF's own validator, copied unchanged from `skills/okf-generate/scripts/validate.py` in
+  the [OKF repository](https://github.com/open-knowledge-format/open-knowledge-format) at commit `c4df7ba`
+  (2026-10-27), under the licence in `OKF_LICENSE.txt`. To update it, replace the file and this line.
 
 ## Conventional headings
 
@@ -162,7 +200,7 @@ individual claim with a markdown footnote whose label is a `sources[].id` (`Text
 
 ## Housekeeping
 
-- After any structural change, update the relevant `index.md` / MOC and append an entry to [log](/log.md).
+- After any structural change, run `vault_index.py`, update the relevant MOC, and add a line to [log](/log.md).
 - Keep `inbox/` empty over time — process captures into their real home.
 - Flag unconfirmed facts with a `> ⚠️ **to confirm**` callout rather than asserting them.
 - Run the [dream pass](/system/dream.md) periodically for the deep clean (re-link, dedup,

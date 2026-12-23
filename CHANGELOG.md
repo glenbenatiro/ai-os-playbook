@@ -5,7 +5,7 @@ description: Changes to the playbook itself - the canonical structure and the bo
 tags: [changelog]
 generated:
   by: claude-code/kernel
-  at: 2026-11-17T06:42:58Z
+  at: 2026-12-23T03:07:59Z
 created: 2026-06-11
 provenance: extracted
 ---
@@ -13,6 +13,20 @@ provenance: extracted
 # Changelog — AI OS Playbook
 
 Changes to the playbook itself (the canonical structure + bootstrap). Conventional-commit style.
+
+## 2026-12-23 - OKF v0.3, small notes, and a vault that checks itself
+
+Notes in live vaults had grown to nearly 100 KB. The rule to split them sat in the consolidation pass, which is easy to never run. Indexes typed by hand missed notes, and headers that do not parse went unnoticed. This change was proven on a live vault first.
+
+- **OKF v0.3**, from its [new home](https://github.com/open-knowledge-format/open-knowledge-format). The root `index.md` carries a `title` and a `description`, `superseded_by` points at the replacement of a retired note, and files without a header are allowed.
+- **Notes stay small.** The contract asks the agent to suggest a split when a note becomes a dump. The note stays at its path as a short index, with its pieces in a folder of the same name. This replaces the `projects/<epic>/` folder.
+- **Built indexes.** `system/scripts/vault_index.py` writes every index from the notes' own titles and descriptions.
+- **A vault check.** `system/scripts/vault_check.py` runs OKF's own validator, then checks indexes, links to sections, size, and review dates. A workflow in the scaffold runs it on every pull request. A link now needs a note behind it, so the agent creates a stub first.
+- **One line per log entry, one month per file.** Older months move to `log/`.
+- **`scripts/` is gone.** OKF's validator replaces `okf_check.py`, whose own parser accepted headers that a YAML parser rejects. The v0.1 migrator has no vault left to migrate. Git keeps both.
+- **Tests.** `tests/` builds a sample vault from the scaffold and proves that each mistake is caught.
+
+To move a vault, follow "v0.2 → v0.3" in `references/okf_mapping.md`.
 
 ## 2026-11-17 - The Claude Code launcher is removed
 

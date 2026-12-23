@@ -5,7 +5,7 @@ description: A portable, LLM-agnostic structure for building AI Operating System
 tags: [documentation, ai_os]
 generated:
   by: claude-code/kernel
-  at: 2026-11-17T06:42:58Z
+  at: 2026-12-23T03:07:59Z
 created: 2026-06-11
 provenance: extracted
 ---
@@ -21,11 +21,12 @@ anyone who wants a durable, self-maintaining context store for their AI agents.
 
 ## What an AI OS is
 
-A Karpathy-style LLM-OS: a plain-markdown, Obsidian-readable vault — an
-[Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) v0.2
+A Karpathy-style LLM-OS: a plain-markdown vault — an
+[Open Knowledge Format (OKF)](https://github.com/open-knowledge-format/open-knowledge-format) v0.3
 knowledge bundle (markdown + YAML frontmatter + bundle-relative links, viewed as a graph) — that an LLM
 maintains as its kernel. You speak in natural language; the agent does the reading, writing, linking, and housekeeping. The
-vault is durable memory (the "disk"); the context window is RAM; Obsidian is the display. It's the durable
+vault is durable memory (the "disk"); the context window is RAM; the conversation is the display, and any
+markdown viewer works too. It's the durable
 context store so you never have to repeat yourself to an LLM twice.
 
 This is the same lineage as Karpathy's "LLM OS" framing and the public "LLM Wiki" pattern — see each
@@ -37,7 +38,7 @@ vault's `system/os_manifesto.md`.
 
 The vaults aren't tied to any one model or tool. The knowledge is plain markdown + YAML frontmatter +
 bundle-relative links, conformant to
-[OKF v0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format) — any agent (Claude Code, Codex,
+[OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format) — any agent (Claude Code, Codex,
 Cursor, Gemini CLI, Windsurf, a local model), any OKF-aware tool, or even `grep` can read and write it.
 
 The operating contract lives in **`AGENTS.md`**, the cross-tool standard every agent reads. `CLAUDE.md`
@@ -75,14 +76,12 @@ ai-os-playbook/
   index.md                   # OKF root reserved file
   LICENSE                    # MIT
   references/
-    okf_mapping.md           # OKF v0.2 <-> AI OS field/structure mapping (the standard this conforms to)
-  scripts/
-    okf_check.py             # conformance checker (stdlib only)
-    okf_migrate_0_1_to_0_2.py # carries a v0.1 bundle to v0.2
+    okf_mapping.md           # OKF v0.3 <-> AI OS mapping, and how to move an older vault to it
+  tests/                     # builds a sample vault from the scaffold and checks it
   templates/
     user-CLAUDE.md           # -> ~/.claude/CLAUDE.md
     client-AGENTS.md         # -> ~/Projects/<context>/AGENTS.md (+ a one-line CLAUDE.md shim)
-    ai-os-scaffold/          # the canonical vault skeleton (OKF v0.2 bundle; copied per context)
+    ai-os-scaffold/          # the canonical vault skeleton (OKF v0.3 bundle; copied per context)
 ```
 
 ## Keep AI OS repos private
@@ -91,9 +90,11 @@ Vaults hold private operating context (people, decisions, working detail). If yo
 
 ## The canonical conventions (what every vault inherits)
 
-- OKF v0.2 conformance: every vault is an OKF knowledge bundle (a non-empty `type` on every note;
+- OKF v0.3 conformance: every vault is an OKF knowledge bundle (a non-empty `type` on every note;
   `index.md`/`log.md` reserved and frontmatter-free; the root `index.md` declaring `okf_version`).
-  See `references/okf_mapping.md`, and run `scripts/okf_check.py <vault>` to verify it.
+  See `references/okf_mapping.md`, and run the vault's own `system/scripts/vault_check.py` to verify it.
+- Small notes: a note that has grown into a dump is split into a short index with its pieces in a folder beside it.
+  Every index is built by `system/scripts/vault_index.py`, and GitHub checks the vault on every pull request.
 - Kernel contract (`<vault>/AGENTS.md`): proactive linking, stub-on-mention, maintain-the-index,
   log-structural-changes, faithful edits, never-silently-delete, ISO dates, flag-uncertainty, privacy,
   and capture-back — when an agent working in a project repo learns something durable, it says so and
@@ -105,7 +106,7 @@ Vaults hold private operating context (people, decisions, working detail). If yo
 - Structure: `home.md` (MOC) · root `index.md` (declares `okf_version`) · `log.md` (change history) ·
   `system/` (manifesto, conventions, the dream pass) · `people/ organizations/ tools/ projects/ meetings/
   daily/ sources/` · `inbox/` (raw capture) · `_meta/taxonomy.md` · `_insights.md` (graph analytics) ·
-  `.obsidian/` (graph-view config).
+  `.obsidian/` (config for the optional Obsidian viewer).
 - Linking: bundle-relative markdown links `[Text](/folder/slug.md)` for every entity; stubs so links
   always resolve; link up + across.
 - Lifecycle: `inbox → wiki → schema`. Periodic deep-clean via the vault's own `system/dream.md` (also
@@ -114,7 +115,7 @@ Vaults hold private operating context (people, decisions, working detail). If yo
 ## How to evolve the structure (the rule that keeps it scalable)
 
 Structure changes here first, then propagates. When a convention should change, edit the `templates/`
-in this repo, bump `CHANGELOG.md`, run `scripts/okf_check.py`, then apply the change to the live vaults
+in this repo, bump `CHANGELOG.md`, run the tests, then apply the change to the live vaults
 (a dream pass can carry most of it). Live vaults are instances of this template — don't let them drift
 independently. Each vault may keep small local conventions, documented in its own `system/`.
 
@@ -125,7 +126,7 @@ See `AGENTS.md` for the full working rules for this repository.
 
 - New machine: read `BOOTSTRAP.md`.
 - New context on an existing machine: copy `templates/ai-os-scaffold/` → `~/Projects/personal/os-<context>/`, fill placeholders, `git init`, write `~/Projects/<context>/AGENTS.md` from `templates/client-AGENTS.md` (plus a one-line `CLAUDE.md` shim).
-- Check a vault: `python3 scripts/okf_check.py <vault>`.
+- Check a vault: `python3 <vault>/system/scripts/vault_check.py`.
 - Tidy a vault: run its dream pass, `system/dream.md`.
 
 ## Credits

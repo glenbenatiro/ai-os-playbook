@@ -1,10 +1,12 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: AI OS Playbook
+description: The canonical structure for an AI Operating System vault, and how to set one up. Use it to create or update a vault.
 ---
 
 # AI OS Playbook
 
-OKF v0.2 knowledge bundle — progressive-disclosure index of the repository root.
+OKF v0.3 knowledge bundle — progressive-disclosure index of the repository root.
 
 # Concepts
 
@@ -17,5 +19,5 @@ OKF v0.2 knowledge bundle — progressive-disclosure index of the repository roo
 # Subdirectories
 
 * [templates/](templates/) — the canonical vault scaffold and the folder/user rules templates.
-* [scripts/](scripts/) — OKF conformance checker and the v0.1 to v0.2 migrator.
+* [tests/](tests/) — builds a sample vault from the scaffold and checks it.
 * [references/](references/) — the OKF mapping this structure conforms to.

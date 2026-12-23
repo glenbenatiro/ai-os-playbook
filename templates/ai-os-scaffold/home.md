@@ -16,6 +16,8 @@ The entry point and map of the **{{OS_NAME}}**. New here? Read the [OS Manifesto
 and [README](/README.md). The kernel's operating rules are in [AGENTS.md](/AGENTS.md) + [Conventions](/system/conventions.md).
 The machine-facing folder listing is [index](/index.md).
 
+Each line says what to open a note for. Status changes, so it stays in the note.
+
 ## 👤 People
 - [{{OWNER}}](/people/{{OWNER_SLUG}}.md) — the owner/user of this OS.
 
