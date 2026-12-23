@@ -3,6 +3,7 @@
 Run: python3 -m unittest discover -s tests
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -61,11 +62,15 @@ def build_vault(folder):
     return vault
 
 
-def run(vault, script, *args):
+def run(vault, script, *args, on_github=False):
+    env = {name: value for name, value in os.environ.items() if name != "GITHUB_ACTIONS"}
+    if on_github:
+        env["GITHUB_ACTIONS"] = "true"
     result = subprocess.run(
         [sys.executable, "-B", str(vault / "system" / "scripts" / script), *args],
         capture_output=True,
         text=True,
+        env=env,
     )
     return result.returncode, result.stdout + result.stderr
 
@@ -112,6 +117,12 @@ class Scaffold(unittest.TestCase):
         self.assertEqual(run(self.vault, "vault_index.py")[0], 0)
         self.assertIn("* [Hammer](hammer.md) - A tool.", self.read("tools/index.md"))
         self.assert_passes()
+
+    def test_on_github_a_finding_points_at_its_line(self):
+        self.write("tools/hammer.md", "Just text.\n")
+        code, said = run(self.vault, "vault_check.py", on_github=True)
+        self.assertEqual(code, 1)
+        self.assertIn("::error file=tools/hammer.md,line=1::W120", said)
 
     def test_dated_notes_come_last_and_newest_first(self):
         self.write("sources/a.md", note("A", extra="date: 2026-01-01\n"))
